@@ -1,0 +1,26 @@
+name: 'diabetes_followup'
+version: '1.0.0'
+
+# Add a matching 'diabetes_followup' entry to your own profiles.yml
+profile: 'diabetes_followup'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  diabetes_followup:
+    staging:
+      +materialized: view
+      +schema: staging
+
+seeds:
+  diabetes_followup:
+    +schema: seeds

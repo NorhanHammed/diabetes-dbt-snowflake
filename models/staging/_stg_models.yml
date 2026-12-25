@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_diabetic_encounters
+    description: >
+      One row per encounter. The literal '?' is turned into NULL, IDs and counts
+      are cast to integers, and the age/weight bands get numeric min/max columns.
+    columns:
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
+      - name: patient_nbr
+        data_tests:
+          - not_null
+      - name: age_band
+        description: Original band text, for example '[70-80)'.
+      - name: age_min
+        description: Lower bound of the age band (inclusive).
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 90
+      - name: age_max
+        description: Upper bound of the age band (exclusive).
+        data_tests:
+          - not_null
+      - name: age_mid
+        description: Midpoint of the age band, for example 75.0 for '[70-80)'.
+      - name: weight_min
+        description: Lower bound of the weight band in pounds. NULL for most rows.
+      - name: weight_max
+        description: Upper bound of the weight band. NULL for '>200' (open-ended).
+      - name: admission_type_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('admission_type')
+                field: admission_type_id
+              config:
+                severity: warn
+      - name: discharge_disposition_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('discharge_disposition')
+                field: discharge_disposition_id
+              config:
+                severity: warn
+      - name: admission_source_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('admission_source')
+                field: admission_source_id
+              config:
+                severity: warn
+      - name: is_readmitted_30d
+        description: True when the patient was readmitted within 30 days.
+        data_tests:
+          - not_null

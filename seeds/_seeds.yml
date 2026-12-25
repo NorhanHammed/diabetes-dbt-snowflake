@@ -1,0 +1,31 @@
+version: 2
+
+# Split from IDS_mapping.csv. Descriptions are trimmed, and the literal 'NULL'
+# description is stored as 'Unknown' so the row still exists for joins.
+seeds:
+  - name: admission_type
+    config:
+      column_types:
+        admission_type_id: integer
+        description: varchar
+    columns:
+      - name: admission_type_id
+        data_tests: [unique, not_null]
+
+  - name: discharge_disposition
+    config:
+      column_types:
+        discharge_disposition_id: integer
+        description: varchar
+    columns:
+      - name: discharge_disposition_id
+        data_tests: [unique, not_null]
+
+  - name: admission_source
+    config:
+      column_types:
+        admission_source_id: integer
+        description: varchar
+    columns:
+      - name: admission_source_id
+        data_tests: [unique, not_null]
