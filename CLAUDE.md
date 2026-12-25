@@ -46,7 +46,21 @@ Seeds must exist before the staging model's `relationships` tests can pass, so a
 
 **Seeds** (`seeds/`): `admission_type`, `discharge_disposition`, `admission_source`, split from `IDS_mapping.csv` (the original stays untouched as a reference). Cleaned: descriptions trimmed, literal `NULL` → `Unknown`, "critial" → "critical". Types are pinned in `seeds/_seeds.yml`. The staging model's `relationships` tests to these seeds are `severity: warn`.
 
+**Shared vars** (`dbt_project.yml`): `medication_columns` (the 23 medication columns, looped over in staging and intermediate) and `non_readmittable_discharge_ids` (expired: 11, 19, 20, 21; hospice: 13, 14).
+
+**Intermediate** (`models/intermediate/int_encounters_enriched.sql`, view): staging + seed descriptions (`*_desc`), `is_eligible_for_readmission` (a flag, rows are never dropped), `total_prior_visits`, `num_meds_prescribed`/`num_meds_changed`, `patient_encounter_seq`/`patient_encounter_count`/`is_first_encounter`. The data has no dates, so `encounter_id` order stands in for time.
+
+**Marts** (`models/marts/fct_encounters.sql`, table): a narrow, curated selection from intermediate, with no single-medication columns. Diagnoses stay raw ICD-9 by the user's choice. Both layers test `dbt_utils.equal_rowcount` against staging.
+
 **Schemas.** `dbt_project.yml` sets `+schema: staging` / `+schema: seeds`. dbt's default `generate_schema_name` prefixes them with the profile's schema (currently `RAW`), giving `HEALTH_DB.RAW_STAGING` and `HEALTH_DB.RAW_SEEDS`. There's no custom `generate_schema_name` macro.
+
+## Status (2026-12-25)
+
+This is a portfolio project, documented for visitors in README.md; update README.md's status section when this changes.
+- Raw, seeds and staging are built and verified (58 tests).
+- `int_encounters_enriched` and `fct_encounters` pass `dbt parse` (79 tests in total) but have **never been built in Snowflake**: the `diabetes_followup` profile was removed from profiles.yml. The user will restore it later.
+- Next: `dbt build`, then spot-check `fct_encounters`. Expect 101,766 rows, `count_if(is_first_encounter)` = 71,518 and about 2,400 ineligible rows. Record the exact numbers here and in README.md.
+- Ideas not yet requested: `dim_patients`, readmission-rate summaries.
 
 ## Expected values (for sanity checks)
 

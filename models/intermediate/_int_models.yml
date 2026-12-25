@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: int_encounters_enriched
+    description: >
+      Staging encounters joined to the three lookup seeds, plus derived columns:
+      readmission eligibility, prior-visit total, medication counts and the
+      patient's encounter sequence. The dataset has no dates, so encounter_id
+      order is used as a stand-in for time.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_diabetic_encounters')
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: is_eligible_for_readmission
+        description: False when the patient expired or went to hospice (discharge ids in var non_readmittable_discharge_ids).
+        data_tests: [not_null]
+      - name: num_meds_prescribed
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: num_meds_changed
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: patient_encounter_seq
+        description: 1 for the patient's first encounter (lowest encounter_id), 2 for the next, and so on.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1

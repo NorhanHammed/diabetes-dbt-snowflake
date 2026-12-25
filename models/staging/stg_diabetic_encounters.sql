@@ -1,11 +1,5 @@
-{%- set medication_columns = [
-    'metformin', 'repaglinide', 'nateglinide', 'chlorpropamide', 'glimepiride',
-    'acetohexamide', 'glipizide', 'glyburide', 'tolbutamide', 'pioglitazone',
-    'rosiglitazone', 'acarbose', 'miglitol', 'troglitazone', 'tolazamide',
-    'examide', 'citoglipton', 'insulin',
-    'glyburide_metformin', 'glipizide_metformin', 'glimepiride_pioglitazone',
-    'metformin_rosiglitazone', 'metformin_pioglitazone'
-] -%}
+{#- The medication list lives in dbt_project.yml (vars) and is shared with intermediate models. -#}
+{%- set medication_columns = var('medication_columns') -%}
 
 {%- set integer_columns = [
     'admission_type_id', 'discharge_disposition_id', 'admission_source_id',

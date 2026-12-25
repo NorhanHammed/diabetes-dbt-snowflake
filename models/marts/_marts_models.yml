@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: fct_encounters
+    description: >
+      One row per hospital encounter, ready for readmission analysis. Filter on
+      is_eligible_for_readmission to exclude patients who expired or went to
+      hospice. Individual medication columns stay in stg_diabetic_encounters.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_diabetic_encounters')
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: patient_nbr
+        data_tests: [not_null]
+      - name: is_first_encounter
+        description: True for the patient's lowest encounter_id (the dataset has no dates).
+        data_tests: [not_null]
+      - name: admission_type_desc
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: discharge_disposition_desc
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: admission_source_desc
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: num_meds_changed
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: is_readmitted_30d
+        description: Target for 30-day readmission analysis.
+        data_tests: [not_null]
+      - name: is_eligible_for_readmission
+        data_tests: [not_null]
