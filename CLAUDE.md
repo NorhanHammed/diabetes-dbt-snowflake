@@ -28,6 +28,8 @@ dbt show --inline "select ... from {{ ref('stg_diabetic_encounters') }}"   # ad-
 dbt parse                                             # offline YAML/Jinja check; watch for deprecation warnings
 ```
 
+The project skill `/build-and-verify` (`.claude/skills/build-and-verify/SKILL.md`) runs `dbt debug` and `dbt build`, spot-checks `fct_encounters` against the expected values below, and updates the status here and in README.md.
+
 Seeds must exist before the staging model's `relationships` tests can pass, so after `dbt clean` run `dbt seed` (or `dbt build`) first.
 
 ## Architecture

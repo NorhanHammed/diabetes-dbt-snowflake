@@ -65,6 +65,7 @@ Verified results of the staging layer:
 
 - ✅ Raw load, seeds, source tests and the staging model are built and tested in Snowflake (58 tests passing).
 - 🚧 The intermediate model and `fct_encounters` are written and pass `dbt parse`, but haven't been built against Snowflake yet.
+- 🛠️ A Claude Code skill, [build-and-verify](.claude/skills/build-and-verify/SKILL.md), builds everything and checks the mart against the dataset's known counts (101,766 encounters, 71,518 patients, 11,357 readmitted within 30 days).
 - Planned: a patient-level dimension, readmission-rate summaries and a dashboard.
 
 ## Running it yourself
